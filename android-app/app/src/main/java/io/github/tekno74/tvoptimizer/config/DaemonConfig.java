@@ -34,14 +34,10 @@ public final class DaemonConfig {
             "com.netflix.ninja",
             "com.disney.disneyplus",
             "com.amazon.amazonvideo.livingroom",
-            "se.svt.android.svtplay",
-            "se.tv4.tv4playtab",
-            "com.hbo.hbonow",
             "com.wbd.stream",
             "com.apple.atve.androidtv.appletv",
             "com.plexapp.android",
-            "com.spotify.tv.android",
-            "com.viaplay.android"
+            "com.spotify.tv.android"
     );
 
     private final SharedPreferences prefs;
@@ -89,11 +85,13 @@ public final class DaemonConfig {
             if (json.has("mode")) {
                 ed.putString("mode", MODE_STANDALONE);
             }
-            if (json.has("tv_port")) {
+            if (json.has("adb_port")) {
+                ed.putInt("adb_port", json.optInt("adb_port", 5555));
+            } else if (json.has("tv_port")) {
                 ed.putInt("adb_port", json.optInt("tv_port", 5555));
             }
             if (json.has("default_launcher")) {
-                ed.putString("default_launcher", json.optString("default_launcher", ""));
+                ed.putString("default_launcher", json.optString("default_launcher", "").trim());
             }
             if (json.has("disable_accessibility_services")) {
                 ed.putBoolean("disable_accessibility_services", json.optBoolean("disable_accessibility_services", false));
@@ -107,8 +105,19 @@ public final class DaemonConfig {
             if (json.has("keep_adb_open")) {
                 ed.putBoolean("keep_adb_open", json.optBoolean("keep_adb_open", true));
             }
+            if (json.has("apply_animation_scale")) {
+                ed.putBoolean("apply_animation_scale", json.optBoolean("apply_animation_scale", false));
+            } else if (json.has("animation_scale")) {
+                ed.putBoolean("apply_animation_scale", true);
+            }
             if (json.has("animation_scale")) {
                 ed.putFloat("animation_scale", (float) json.optDouble("animation_scale", 0.5));
+            }
+            if (json.has("desired_private_dns")) {
+                ed.putString("desired_private_dns", json.optString("desired_private_dns", "").trim());
+            }
+            if (json.has("ntp_server")) {
+                ed.putString("ntp_server", json.optString("ntp_server", "").trim());
             }
             if (json.has("screen_off_debounce_seconds")) {
                 ed.putInt("screen_off_debounce_seconds", json.optInt("screen_off_debounce_seconds", 15));
@@ -185,7 +194,7 @@ public final class DaemonConfig {
     }
 
     public String getDefaultLauncher() {
-        return prefs.getString("default_launcher", "com.spocky.projengmenu/.ui.home.MainActivity");
+        return prefs.getString("default_launcher", "");
     }
 
     public boolean isDisableAccessibilityServicesOptIn() {
@@ -200,6 +209,10 @@ public final class DaemonConfig {
         return prefs.getBoolean("auto_discover_user_apps", true);
     }
 
+    public void setAutoDiscoverUserApps(boolean enabled) {
+        prefs.edit().putBoolean("auto_discover_user_apps", enabled).apply();
+    }
+
     public boolean isKeepAdbOpen() {
         return prefs.getBoolean("keep_adb_open", false);
     }
@@ -212,8 +225,24 @@ public final class DaemonConfig {
         return !isKeepAdbOpen();
     }
 
+    public boolean isApplyAnimationScale() {
+        return prefs.getBoolean("apply_animation_scale", false);
+    }
+
+    public void setApplyAnimationScale(boolean enabled) {
+        prefs.edit().putBoolean("apply_animation_scale", enabled).apply();
+    }
+
     public float getAnimationScale() {
         return prefs.getFloat("animation_scale", 0.5f);
+    }
+
+    public String getDesiredPrivateDns() {
+        return prefs.getString("desired_private_dns", "");
+    }
+
+    public String getNtpServer() {
+        return prefs.getString("ntp_server", "");
     }
 
     public String getHaWebhookUrl() {

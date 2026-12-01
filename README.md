@@ -1,175 +1,146 @@
-# TV Maintenance Daemon 📺⚡
+# TV Optimizer v3.0 (Beta) 📺⚡
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python: 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/)
-[![Docker](https://img.shields.io/badge/docker-ready-green.svg)](Dockerfile)
 [![Platform](https://img.shields.io/badge/platform-Android%20TV%20%7C%20Google%20TV-brightgreen.svg)]()
-[![AI Pair-Programmed](https://img.shields.io/badge/Built%20with-AI%20Pair--Programming-blueviolet.svg)]()
+[![Android API](https://img.shields.io/badge/Android-API%2028%2B%20(Android%209--14)-blue.svg)]()
+[![Built with AI](https://img.shields.io/badge/Built%20with-AI%20Pair--Programming-blueviolet.svg)]()
 
-> Autonomous 24/7 background maintenance daemon, persistent AOT speed-compilation, and live-trimming companion for Android TV and Google TV devices.
-
----
-
-## 🌟 Why TV Maintenance Daemon?
-
-Most smart TVs (especially those powered by budget MediaTek or Realtek SoCs with 1.5–2 GB RAM) suffer from progressive performance degradation over time:
-* Memory leaks and bloated app caches cause playback buffering and sluggish navigation.
-* Standard Android JIT (Just-In-Time) compilation forces weak quad-core TV CPUs to compile code while apps are loading, leading to 10–25 second cold-start delays.
-* **The Google Play Update Trap:** Even if you manually compile apps via ADB, Google Play resets them back to unoptimized bytecode whenever an app auto-updates.
-* Manufacturer telemetries, content recommendation rows, and retail demo loops hog background CPU.
-* **The Night Maintenance Dilemma:** Traditional automated ADB scripts or Wake-on-LAN packets often wake the physical TV screen in the middle of the night, lighting up dark bedrooms and living rooms.
-
-**TV Maintenance Daemon** solves all of this autonomously from a local home server, NAS (Synology, TrueNAS, Unraid), or Raspberry Pi.
+> **Event-driven, 100% On-Device Android TV Optimizer** — automatic `SCREEN_OFF` RAM cleanup, cache trimming, `fstrim`, AOT `speed` compilation (`dex2oat`), and optional Home Assistant webhook telemetry with **Zero Open Network Ports** by default.
 
 ---
 
-## 🚀 Key Features
+> [!WARNING]
+> **Compatibility & Beta Notice:**
+> * **Tested 24/7 on:** Philips Android TV 12 (MediaTek MT5887).
+> * **Loopback ADB Requirement (`127.0.0.1:5555`):** TV Optimizer executes privileged shell commands (`cmd package compile`, `am force-stop`, `pm trim-caches`) over Android's local loopback ADB socket.
+>   * On TVs with native **Network Debugging** in Developer Options (such as Philips, many MediaTek/Realtek Android TV sets, or Shield TV), toggling `ADB_ENABLED=1` automatically opens `127.0.0.1:5555`.
+>   * On stock Google TV / Chromecast devices where USB debugging does not bind TCP port `5555` by default, you must run `adb tcpip 5555` after connecting via USB/pairing, or keep TCP ADB enabled.
+>   * Always open **TV Optimizer** on the TV screen and run **Test / Auth ADB** once while the screen is **ON** to accept the Android *"Allow USB debugging?"* RSA authorization prompt.
 
-### 1. 🌙 100% Dark Headless Night Maintenance
-Wakes the TV's Linux kernel and Wi-Fi interface at night (e.g., 04:30 AM) via Wake-on-LAN into **Headless Standby** (`mWakefulness=Asleep`, `mState=OFF`). 
-* By strictly maintaining `Settings.Global.STAY_ON_WHILE_PLUGGED_IN = 0` (preventing AOSP `PowerManagerService` from triggering `wakeUpNoUpdateLocked`), intensive maintenance and AOT compiling run completely in the dark without the panel or backlights ever turning on.
+---
 
-### 2. ⚡ Autonomous AOT Speed-Compilation (`compile -m speed`)
-Checks configured streaming apps (Netflix, YouTube, Prime Video, Disney+, Apple TV, Max, Plex, etc.) daily. If an app was updated by Google Play, the engine automatically compiles its DEX bytecode to native machine code using Android's Ahead-of-Time compiler:
+## 🌟 Why On-Device TV Optimizer?
+
+Most Android TVs with 1.5–2 GB RAM slow down over time:
+* Background streaming apps leak memory and accumulate fragmented caches.
+* Google Play auto-updates reset apps to unoptimized JIT bytecode, causing 10–25 second cold-start delays on weak quad-core SoCs.
+* External server/NAS ADB scripts require leaving TCP port `5555` open 24/7 or sending Wake-on-LAN packets that can accidentally light up the TV at night.
+
+**TV Optimizer v3.0** runs directly on the TV itself:
+1. **100% Dark Standby Maintenance (`ACTION_SCREEN_OFF`):** Waits 15 seconds after you turn off the TV (aborting immediately if you turn it back on), holds a `PARTIAL_WAKE_LOCK` while the panel stays completely dark (`stay_on_while_plugged_in = 0`), trims caches, stops background apps, runs `dex2oat`, and lets the TV drop into Deep Sleep.
+2. **Auto-Discovery AOT Speed-Compilation (`cmd package compile -m speed`):** Automatically discovers installed third-party apps (`pm list packages -3`, `ACTION_PACKAGE_ADDED`, `ACTION_PACKAGE_REPLACED`) and keeps them compiled to native machine code without maintaining manual package lists.
+3. **Zero Open Ports by Default (`keep_adb_open: false`):** Uses `WRITE_SECURE_SETTINGS` via `AdbSessionGuard` (`AutoCloseable`) to enable `ADB_ENABLED=1` strictly for the ~5–10 second loopback maintenance window and resets `ADB_ENABLED=0` immediately afterward. (You can toggle **ADB: OPEN** in the UI if you want port `5555` kept open for PC debugging).
+4. **UC5 Live Cache Trim:** During extended active viewing (>60 min), gently runs `pm trim-caches 4096M` and `sm fstrim` in the background without force-stopping any app or interrupting playback.
+5. **Safe Opt-In Defaults:** Never touches your Private DNS, NTP server, animation scales, default launcher, or accessibility services unless you explicitly opt in via the UI or `tv_config.json`.
+6. **Optional Home Assistant Telemetry:** Publishes power state, `MemAvailable` (true free RAM), storage metrics, AOT count, and ANRs to a Home Assistant Webhook (no long-lived token required).
+
+---
+
+## 🚀 4-Step Quickstart
+
+### Step 1: Build & Sideload the APK
+From Windows PowerShell (requires JDK 17 + Android SDK):
+```powershell
+cd android-app
+.\build-and-install.ps1
+```
+Or build on Linux/macOS:
 ```bash
-cmd package compile -m speed -f <package>
+cd android-app
+./gradlew assembleRelease
 ```
-Apps launch instantly from cold start with zero JIT lag.
-
-### 3. 🎬 Non-Intrusive Live-Trimming
-The 24/7 daemon detects when someone is actively watching TV. After 5 minutes of steady streaming playback in a supported app, it quietly executes:
+Then install the built APK on your TV:
 ```bash
-pm trim-caches 4096M && sm fstrim
+adb connect <TV_IP>:5555
+adb install -r android-app/app/build/outputs/apk/release/app-release.apk
 ```
-Memory is reclaimed and flash storage blocks are trimmed **in the background without interrupting the video stream**.
 
-### 4. 🛡️ Configurable Package Policy & Remote Lag Shield
-Safely keeps bloatware, aggressive OEM recommendations, and background telemetry disabled at the OS level (`pm disable-user --user 0`) based on your custom `disabled_packages` configuration, without touching system partitions.
-* **Tip for streaming-only sets:** On TVs where boot routines or accidental remote presses trigger a modal broadcast tuner screen (e.g. `org.droidtv.playtv`) that traps the Home or Back button, adding the tuner package to `disabled_packages` safely prevents the dialog. *(Users who watch live broadcast TV via an aerial antenna should leave tuner packages enabled).*
-* **Opt-In Remote Lag Shield:** Optional guard against accessibility-service key filtering lag (`disable_accessibility_services: false` by default). When opted in, it preserves the launcher's own accessibility helpers while clearing non-essential background key filters that introduce 100–300 ms remote D-pad delay or `KEYCODE_BACK` drops.
-
-### 5. ⏰ Cold-Boot RTC & Private DNS Healer
-Many smart TVs lack a hardware battery backup for their Real-Time Clock (RTC). Following a power outage, the clock resets to the firmware build date. If Private DNS (DoT via TLS) is enabled, TLS certificate validation fails and network access deadlocks before NTP can sync.
-* The optimizer detects clock desynchronization (`year < current`), synchronizes system time immediately, locks NTP to `time.google.com`, and enforces router-level DNS safety.
-
-### 6. 🏎️ 0.5x UI Animation Scale Injector
-Locks Android's global window, transition, and animator duration scales to `0.5x` (or custom), eliminating UI latency and giving launcher navigation an immediate, Apple TV-like responsiveness.
-
-### 7. 📊 Home Automation & Telemetry Integration
-Publishes atomic, clean JSON status metrics including **True Available Memory** (`MemAvailable` parsed from `/proc/meminfo`, rather than misleading `MemFree`), storage metrics, ANRs, and standby duration metrics directly to a customizable output path (e.g. for Home Assistant file/command sensors, Prometheus, or Grafana).
-
----
-
-## 📋 Architecture Overview
-
+### Step 2: Grant One-Time Permissions via ADB
+Run these commands once from your computer while connected to the TV (persists across reboots):
+```bash
+adb shell pm grant io.github.tekno74.tvoptimizer android.permission.WRITE_SECURE_SETTINGS
+adb shell cmd appops set io.github.tekno74.tvoptimizer RUN_IN_BACKGROUND allow
+adb shell cmd appops set io.github.tekno74.tvoptimizer RUN_ANY_IN_BACKGROUND allow
+adb shell cmd appops set io.github.tekno74.tvoptimizer GET_USAGE_STATS allow
+adb shell dumpsys deviceidle whitelist +io.github.tekno74.tvoptimizer
 ```
-+--------------------------------------------------------+
-|       Home Server / NAS / Raspberry Pi / Docker        |
-|                                                        |
-|  - 24/7 Monitor Daemon:   core/daemon.py               |
-|  - Nightly Headless Cron: core/optimizer.py --wake     |
-|  - Cold-Boot Healer:      core/power_recovery.py       |
-|  - Metrics / Telemetry:   system_jobs_status.json      |
-+---------------------------+----------------------------+
-                            |
-                 ADB over TCP (Port 5555)
-                 Wake-on-LAN (UDP 9 Broadcast)
-                            |
-+---------------------------v----------------------------+
-|             Android TV / Google TV Device              |
-|                                                        |
-|  - Headless Kernel Standby:  mWakefulness=Asleep       |
-|  - Physical Screen Status:   mState=OFF (Dark Panel)   |
-|  - Core Streaming Apps:      AOT native compiled       |
-|  - UI Animation Scales:      0.5x (Speed Boost)        |
-+--------------------------------------------------------+
+
+### Step 3: Authorize Loopback ADB With the Screen ON
+1. Launch **TV Optimizer** from your TV app row.
+2. Select **Test / Auth ADB** and press **OK** on your remote.
+3. When Android prompts **"Allow USB debugging?"**, select **Always allow from this computer** → **Allow**.
+4. Verify the status card shows `Loopback ADB (127.0.0.1:5555): AUTHORIZED & READY`.
+
+### Step 4: Optional Configuration (`tv_config.json`)
+By default, **TV Optimizer** works out-of-the-box with safe defaults (Auto-Discovery enabled, Zero Open Ports).
+To customize settings, push a `tv_config.json` (see [`config.example.json`](config.example.json)):
+```bash
+adb push config.example.json /sdcard/Android/data/io.github.tekno74.tvoptimizer/files/tv_config.json
 ```
 
 ---
 
-## 🛠️ Quickstart Guide
+## ⚙️ Configuration Reference (`tv_config.json`)
 
-### Option A: Docker Compose (Recommended)
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/Tekno74-ai/tv-optimizer.git
-   cd tv-optimizer
-   ```
-2. Copy and customize configuration:
-   ```bash
-   cp config.example.json config.json
-   nano config.json
-   ```
-3. Start the container with Docker Compose:
-   ```bash
-   docker compose up -d
-   ```
-
-*(Note: `network_mode: host` is required for Wake-on-LAN UDP broadcast packets and low-latency ADB connection).*
-
----
-
-### Option B: Native Linux / Synology NAS / Cron
-
-1. Install Python 3 and Android Platform Tools (`adb`):
-   ```bash
-   # Debian / Ubuntu / Raspberry Pi OS
-   sudo apt update && sudo apt install -y python3 adb
-   ```
-2. Enable Network Debugging on your TV (*Settings -> Device Preferences -> Developer Options -> USB/Network Debugging*).
-3. Connect ADB once to authorize the host computer's RSA key:
-   ```bash
-   adb connect <TV_IP>:5555
-   ```
-   *(Accept the "Always allow from this computer" prompt on the TV screen).*
-4. Set up crontab for headless nightly maintenance (e.g. at 04:30 AM):
-   ```cron
-   30 4 * * * /usr/bin/python3 /path/to/tv-optimizer/core/optimizer.py --wake >> /path/to/tv_cron.log 2>&1
-   ```
-5. Run the 24/7 playback and live-trimming daemon via systemd or supervisor:
-   ```bash
-   python3 core/daemon.py --config config.json
-   ```
-
----
-
-## ⚙️ Configuration Reference (`config.json`)
-
-| Option | Type | Default | Description |
+| Key | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `tv_ip` | string | `"192.168.1.50"` | Static IP address of your Android TV. |
-| `tv_port` | integer | `5555` | ADB port (standard is 5555). |
-| `tv_mac` | string | `""` | TV MAC address for Wake-on-LAN packets. |
-| `wol_broadcast` | string | `"255.255.255.255"` | Subnet broadcast address for WoL packets. |
-| `allow_wol_wake` | boolean | `true` | Send WoL packet before nightly maintenance. |
-| `enforce_sleep_after_maintenance` | boolean | `true` | Extra safety check to guarantee screen remains asleep. |
-| `disable_accessibility_services` | boolean | `false` | Opt-in guard: when `true`, clears non-essential key filters to prevent Back-button freezes and remote D-pad lag while preserving your launcher's Home-key and input helpers. |
-| `force_stop_background_apps` | boolean | `true` | Selectively stop inactive streaming apps during headless night maintenance (never uses `am kill-all` or stops the active launcher). |
-| `animation_scale` | float | `0.5` | Global Android animation scale multiplier. |
-| `desired_private_dns` | string | `"off"` | Recommended `"off"` to prevent cold-boot TLS deadlocks. |
-| `live_playback_wait_minutes`| integer | `5` | Minutes of continuous streaming before live-trimming. |
-| `min_hours_between_maintenance` | integer | `18` | Minimum hours between live-trimming runs. |
-| `default_launcher` | string | `""` | Activity of preferred custom launcher (e.g. Projectivy). |
-| `core_apps` | array | `[...]` | List of packages to keep AOT speed-compiled. |
-| `disabled_packages` | array | `[...]` | Packages to disable at OS level for user 0. |
+| `adb_port` | integer | `5555` | Loopback ADB TCP port (`tv_port` is also accepted). |
+| `keep_adb_open` | boolean | `false` | `false` = Zero Open Ports (auto-closes ADB after every run). Set `true` to keep port `5555` open. |
+| `auto_discover_user_apps` | boolean | `true` | Automatically discover all user-installed apps (`pm list packages -3`) for cache/AOT maintenance. |
+| `force_stop_background_apps` | boolean | `true` | Stop inactive background apps during `SCREEN_OFF` (never kills launcher or `protected_packages`). |
+| `protected_packages` | array | `[]` | Package names to never force-stop or disable (e.g. local dashboard or server apps). |
+| `apply_animation_scale` | boolean | `false` | Opt-in: set `true` to apply `animation_scale` on runs. |
+| `animation_scale` | float | `0.5` | Global window/transition/animator duration multiplier when `apply_animation_scale` is `true`. |
+| `desired_private_dns` | string | `""` | Opt-in: e.g. `"off"` or `"opportunistic"`. Empty leaves TV Private DNS untouched. |
+| `ntp_server` | string | `""` | Opt-in: e.g. `"time.google.com"`. Empty leaves TV NTP server untouched. |
+| `default_launcher` | string | `""` | Opt-in: component name (e.g. `com.spocky.projengmenu/.ui.home.MainActivity`) preserved as Home and in accessibility filtering. |
+| `disable_accessibility_services` | boolean | `false` | Opt-in guard: preserves only `default_launcher` accessibility services to prevent remote D-pad lag. |
+| `screen_off_debounce_seconds` | integer | `15` | Delay after `SCREEN_OFF` before maintenance runs (aborts if turned back ON). |
+| `live_trim_interval_minutes` | integer | `60` | Minimum interval between gentle UC5 live cache/fstrim runs while watching TV. |
+| `core_apps` | array | `[...]` | Base streaming apps to include even if `auto_discover_user_apps` is `false`. |
+| `disabled_packages` | array | `[]` | Packages to keep disabled for user 0 (`pm disable-user --user 0`). |
+| `ha_webhook_url` | string | `""` | Optional Home Assistant Webhook URL (`http://<HA_IP>:8123/api/webhook/<ID>`). |
 
 ---
 
-## 🤝 Community & Upstream References
+## 📊 Home Assistant Integration (Optional)
 
-* **On-Device Android TV App Roadmap (v3.0):** [docs/ON_DEVICE_ARCHITECTURE.md](docs/ON_DEVICE_ARCHITECTURE.md) — Event-driven native Android TV companion (`ACTION_SCREEN_OFF` + `WRITE_SECURE_SETTINGS` ephemeral loopback ADB) requiring zero open network ports.
-* Community debloat profiles and model knowledge: [CleanYourTV (Gathin23/cleanyourtv)](https://github.com/Gathin23/cleanyourtv)
-* Recommended lightweight launcher: [Projectivy Launcher](https://github.com/spocky/projectivy-launcher)
+Set `ha_webhook_url` in `tv_config.json` (for example `http://192.168.0.10:8123/api/webhook/tv_optimizer_telemetry`) and add a persistent **Trigger-based Template Sensor** in Home Assistant's `configuration.yaml`:
+
+```yaml
+template:
+  - trigger:
+      - platform: webhook
+        webhook_id: tv_optimizer_telemetry
+        allowed_methods:
+          - POST
+        local_only: true
+    binary_sensor:
+      - name: "TV Active"
+        unique_id: tv_optimizer_active
+        device_class: power
+        state: "{{ trigger.json.screen_state == 'ON' }}"
+    sensor:
+      - name: "TV Optimizer Status"
+        unique_id: tv_optimizer_status
+        state: "{{ trigger.json.status }}"
+        attributes:
+          event: "{{ trigger.json.event }}"
+          mem_available_mb: "{{ trigger.json.mem_available_mb }}"
+          mem_freed_mb: "{{ trigger.json.mem_freed_mb }}"
+          data_free_gb: "{{ trigger.json.data_free_gb }}"
+          apps_stopped: "{{ trigger.json.apps_stopped }}"
+          apps_compiled: "{{ trigger.json.apps_compiled }}"
+          fresh_anrs: "{{ trigger.json.fresh_anrs }}"
+          adb_enabled_after: "{{ trigger.json.adb_enabled_after }}"
+          timestamp: "{{ trigger.json.timestamp }}"
+```
 
 ---
 
-## 🤖 Built with AI Pair-Programming
+## 🏗️ Architecture & References
 
-This project was architected and vibe-coded through continuous human-AI pair-programming (using Google DeepMind Antigravity) and empirically verified across real-world Android TV hardware and 24/7 server environments.
-
----
-
-## 📄 License
-
-This project is licensed under the [MIT License](LICENSE) - see the LICENSE file for details.
+* **Modular Design & Event Lifecycle:** [docs/ON_DEVICE_ARCHITECTURE.md](docs/ON_DEVICE_ARCHITECTURE.md)
+* **Community Debloat Profiles:** [CleanYourTV (Gathin23/cleanyourtv)](https://github.com/Gathin23/cleanyourtv)
+* **Recommended Lightweight Launcher:** [Projectivy Launcher](https://github.com/spocky/projectivy-launcher)
+* **License:** [MIT License](LICENSE)

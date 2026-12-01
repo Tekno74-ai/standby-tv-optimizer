@@ -37,15 +37,23 @@ public final class SafetyInvariants {
                 Log.i(TAG, "Reset stay_on_while_plugged_in to 0 (dark standby invariant).");
             }
 
-            // UI Animation scales (0.5x)
-            float scale = config.getAnimationScale();
-            Settings.Global.putFloat(resolver, Settings.Global.WINDOW_ANIMATION_SCALE, scale);
-            Settings.Global.putFloat(resolver, Settings.Global.TRANSITION_ANIMATION_SCALE, scale);
-            Settings.Global.putFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, scale);
+            // UI Animation scales (opt-in only; default leaves user's animation preferences untouched)
+            if (config.isApplyAnimationScale()) {
+                float scale = config.getAnimationScale();
+                Settings.Global.putFloat(resolver, Settings.Global.WINDOW_ANIMATION_SCALE, scale);
+                Settings.Global.putFloat(resolver, Settings.Global.TRANSITION_ANIMATION_SCALE, scale);
+                Settings.Global.putFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, scale);
+            }
 
-            // Cold-boot DNS & NTP resilience
-            Settings.Global.putString(resolver, "ntp_server", "time.google.com");
-            Settings.Global.putString(resolver, "private_dns_mode", "off");
+            // Cold-boot DNS & NTP resilience (opt-in only; never overwrite user's Private DNS unless configured)
+            String ntp = config.getNtpServer();
+            if (ntp != null && !ntp.isEmpty()) {
+                Settings.Global.putString(resolver, "ntp_server", ntp);
+            }
+            String dns = config.getDesiredPrivateDns();
+            if (dns != null && !dns.isEmpty()) {
+                Settings.Global.putString(resolver, "private_dns_mode", dns);
+            }
 
             // Invariant 1: Accessibility services are NEVER touched unless explicitly opted in,
             // and even then the launcher's own helpers are strictly preserved.
