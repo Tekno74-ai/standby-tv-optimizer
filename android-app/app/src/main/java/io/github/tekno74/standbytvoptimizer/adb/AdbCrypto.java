@@ -1,4 +1,4 @@
-package io.github.tekno74.tvoptimizer.adb;
+package io.github.tekno74.standbytvoptimizer.adb;
 
 import android.content.Context;
 import android.util.Base64;
@@ -27,7 +27,7 @@ import javax.crypto.Cipher;
  * Zero external dependencies. Supports loading a pre-authorized PKCS#8 key or generating its own.
  */
 public final class AdbCrypto {
-    private static final String TAG = "TvMaintAdbCrypto";
+    private static final String TAG = "StandbyTvOptAdbCrypto";
     private static final int KEY_BITS = 2048;
     private static final int KEY_WORDS = KEY_BITS / 32; // 64 words (32-bit uints)
 

@@ -1,4 +1,4 @@
-package io.github.tekno74.tvoptimizer.adb;
+package io.github.tekno74.standbytvoptimizer.adb;
 
 import android.content.Context;
 import android.util.Log;
@@ -17,7 +17,7 @@ import java.nio.charset.StandardCharsets;
  * Connects strictly to loopback (127.0.0.1) to execute privileged shell maintenance commands.
  */
 public final class LocalAdbClient {
-    private static final String TAG = "TvMaintAdbClient";
+    private static final String TAG = "StandbyTvOptAdbClient";
     private static final String LOOPBACK_HOST = "127.0.0.1";
 
     private static final int A_CNXN = 0x4e584e43;

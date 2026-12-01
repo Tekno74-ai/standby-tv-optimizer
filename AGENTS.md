@@ -1,4 +1,4 @@
-# AGENTS.md – Rules for AI Agents in TV Optimizer (`io.github.tekno74.tvoptimizer`)
+# AGENTS.md – Rules for AI Agents in Standby TV Optimizer (`io.github.tekno74.standbytvoptimizer`)
 
 > **READ THIS FIRST** before reading, creating, or editing code in this public repository.  
 > See [`README.md`](README.md) and [`docs/ON_DEVICE_ARCHITECTURE.md`](docs/ON_DEVICE_ARCHITECTURE.md) for architecture and setup details.
@@ -17,7 +17,7 @@
 4. **Never Disable Network Interfaces:**
    - Never run `svc wifi disable` or break Ethernet/Wi-Fi connectivity.
 5. **Respect `protected_packages` & Launchers:**
-   - Never force-stop or disable `io.github.tekno74.tvoptimizer`, active TV launchers, input methods, or packages listed in `protected_packages`.
+   - Never force-stop or disable `io.github.tekno74.standbytvoptimizer`, active TV launchers, input methods, or packages listed in `protected_packages`.
 6. **Clean Compilation Target:**
    - AOT compilation must use `cmd package compile -m speed -f <pkg>` only during standby (aborting if `ACTION_SCREEN_ON` fires). Never run `dex2oat` during UC5 live trimming.
 
@@ -25,7 +25,7 @@
 
 ## 2. Deterministic Build & Verification
 
-Run from `c:\Users\marcu\antigravity\tv-optimizer\android-app` (or `./gradlew assembleRelease` on Linux/macOS):
+Run from `c:\Users\marcu\antigravity\standby-tv-optimizer\android-app` (or `./gradlew assembleRelease` on Linux/macOS):
 
 ```powershell
 # Build release APK:
@@ -37,7 +37,7 @@ git status
 
 ---
 
-## 3. Android App Module Structure (`io.github.tekno74.tvoptimizer`)
+## 3. Android App Module Structure (`io.github.tekno74.standbytvoptimizer`)
 
 * **`config/DaemonConfig.java`**: Config reader/sync (`tv_config.json`, opt-in policies, `protected_packages`, `keep_adb_open`, `auto_discover_user_apps`).
 * **`adb/AdbCrypto.java`, `AdbSessionGuard.java`, `LocalAdbClient.java`**: Loopback `127.0.0.1:5555` TCP ADB client and `AutoCloseable` `ADB_ENABLED` guard.

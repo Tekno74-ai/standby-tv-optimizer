@@ -1,4 +1,4 @@
-package io.github.tekno74.tvoptimizer.events;
+package io.github.tekno74.standbytvoptimizer.events;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -22,12 +22,12 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import io.github.tekno74.tvoptimizer.R;
-import io.github.tekno74.tvoptimizer.config.DaemonConfig;
-import io.github.tekno74.tvoptimizer.engine.MaintenanceEngine;
-import io.github.tekno74.tvoptimizer.engine.SafetyInvariants;
-import io.github.tekno74.tvoptimizer.telemetry.HomeAssistantClient;
-import io.github.tekno74.tvoptimizer.telemetry.MetricsCollector;
+import io.github.tekno74.standbytvoptimizer.R;
+import io.github.tekno74.standbytvoptimizer.config.DaemonConfig;
+import io.github.tekno74.standbytvoptimizer.engine.MaintenanceEngine;
+import io.github.tekno74.standbytvoptimizer.engine.SafetyInvariants;
+import io.github.tekno74.standbytvoptimizer.telemetry.HomeAssistantClient;
+import io.github.tekno74.standbytvoptimizer.telemetry.MetricsCollector;
 
 /**
  * Module 4b (events): Event-driven background service that listens to OS broadcasts:
@@ -37,10 +37,10 @@ import io.github.tekno74.tvoptimizer.telemetry.MetricsCollector;
  *  - Prolonged Playback:      Executes gentle cache/fstrim live-trim without interrupting video.
  */
 public final class WatcherService extends Service {
-    private static final String TAG = "TvMaintWatcher";
+    private static final String TAG = "StandbyTvOptWatcher";
 
-    public static final String ACTION_BOOT_VERIFY = "io.github.tekno74.tvoptimizer.ACTION_BOOT_VERIFY";
-    public static final String ACTION_MANUAL_RUN = "io.github.tekno74.tvoptimizer.ACTION_MANUAL_RUN";
+    public static final String ACTION_BOOT_VERIFY = "io.github.tekno74.standbytvoptimizer.ACTION_BOOT_VERIFY";
+    public static final String ACTION_MANUAL_RUN = "io.github.tekno74.standbytvoptimizer.ACTION_MANUAL_RUN";
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -101,7 +101,7 @@ public final class WatcherService extends Service {
         dirtyQueue = new DirtyPackageQueue(this);
         registerDynamicReceivers();
         startLiveTrimMonitor();
-        Log.i(TAG, "WatcherService started (standalone On-Device TV Optimizer)");
+        Log.i(TAG, "WatcherService started (standalone On-Device Standby TV Optimizer)");
     }
 
     private void startLiveTrimMonitor() {
@@ -137,7 +137,7 @@ public final class WatcherService extends Service {
                 nm.createNotificationChannel(channel);
             }
             Notification notif = new Notification.Builder(this, CHANNEL_ID)
-                    .setContentTitle("TV Optimizer Active")
+                    .setContentTitle("Standby TV Optimizer Active")
                     .setContentText("Monitoring standby & app updates")
                     .setSmallIcon(R.drawable.icon)
                     .setOngoing(true)
@@ -312,7 +312,7 @@ public final class WatcherService extends Service {
             PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
             if (pm != null) {
                 if (standbyWakeLock == null) {
-                    standbyWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "TvMaintenance::StandbyLock");
+                    standbyWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "StandbyTvOptenance::StandbyLock");
                     standbyWakeLock.setReferenceCounted(false);
                 }
                 standbyWakeLock.acquire(3 * 60 * 1000L);
@@ -320,7 +320,7 @@ public final class WatcherService extends Service {
             WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
             if (wm != null) {
                 if (standbyWifiLock == null) {
-                    standbyWifiLock = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "TvMaintenance::WifiLock");
+                    standbyWifiLock = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "StandbyTvOptenance::WifiLock");
                     standbyWifiLock.setReferenceCounted(false);
                 }
                 standbyWifiLock.acquire();

@@ -20,7 +20,7 @@ if (-not (Test-Path "local.properties")) {
 }
 
 if (-not $SkipBuild) {
-    Write-Host "=== Building TV Optimizer Android App (assembleRelease) ==="
+    Write-Host "=== Building Standby TV Optimizer Android App (assembleRelease) ==="
     & .\gradlew.bat assembleRelease --console=plain
     if ($LASTEXITCODE -ne 0) { throw "Gradle build failed" }
 }

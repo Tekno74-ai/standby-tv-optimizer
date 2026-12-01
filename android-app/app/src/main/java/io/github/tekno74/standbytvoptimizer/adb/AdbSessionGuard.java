@@ -1,4 +1,4 @@
-package io.github.tekno74.tvoptimizer.adb;
+package io.github.tekno74.standbytvoptimizer.adb;
 
 import android.content.ContentResolver;
 import android.content.Context;
@@ -14,7 +14,7 @@ import android.util.Log;
  * - When closeOnExit is false (keep_adb_open = true), leaves ADB_ENABLED = 1 on exit.
  */
 public final class AdbSessionGuard implements AutoCloseable {
-    private static final String TAG = "TvMaintAdbGuard";
+    private static final String TAG = "StandbyTvOptAdbGuard";
     private static final String PERM_WRITE_SECURE = "android.permission.WRITE_SECURE_SETTINGS";
 
     private final ContentResolver resolver;

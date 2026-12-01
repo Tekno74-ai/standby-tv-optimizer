@@ -1,4 +1,4 @@
-package io.github.tekno74.tvoptimizer.ui;
+package io.github.tekno74.standbytvoptimizer.ui;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -20,17 +20,17 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import io.github.tekno74.tvoptimizer.adb.AdbSessionGuard;
-import io.github.tekno74.tvoptimizer.adb.LocalAdbClient;
-import io.github.tekno74.tvoptimizer.config.DaemonConfig;
-import io.github.tekno74.tvoptimizer.engine.SafetyInvariants;
-import io.github.tekno74.tvoptimizer.events.DirtyPackageQueue;
-import io.github.tekno74.tvoptimizer.events.WatcherService;
-import io.github.tekno74.tvoptimizer.telemetry.HomeAssistantClient;
-import io.github.tekno74.tvoptimizer.telemetry.MetricsCollector;
+import io.github.tekno74.standbytvoptimizer.adb.AdbSessionGuard;
+import io.github.tekno74.standbytvoptimizer.adb.LocalAdbClient;
+import io.github.tekno74.standbytvoptimizer.config.DaemonConfig;
+import io.github.tekno74.standbytvoptimizer.engine.SafetyInvariants;
+import io.github.tekno74.standbytvoptimizer.events.DirtyPackageQueue;
+import io.github.tekno74.standbytvoptimizer.events.WatcherService;
+import io.github.tekno74.standbytvoptimizer.telemetry.HomeAssistantClient;
+import io.github.tekno74.standbytvoptimizer.telemetry.MetricsCollector;
 
 /**
- * Module 6 (ui): Android TV status & onboarding dashboard for TV Optimizer v3.0 (Community Edition).
+ * Module 6 (ui): Android TV status & onboarding dashboard for Standby TV Optimizer v3.0 (Community Edition).
  */
 public final class MainActivity extends Activity {
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -70,7 +70,7 @@ public final class MainActivity extends Activity {
         root.setClipToPadding(false);
 
         TextView title = new TextView(this);
-        title.setText("TV Optimizer v3.0 (Beta)");
+        title.setText("Standby TV Optimizer v3.0 (Beta)");
         title.setTextColor(Color.parseColor("#38BDF8"));
         title.setTextSize(25f);
         title.setTypeface(Typeface.DEFAULT_BOLD);
@@ -108,7 +108,7 @@ public final class MainActivity extends Activity {
 
         setupBannerText = new TextView(this);
         setupBannerText.setText(
-                "Setup required via PC ADB: adb shell pm grant io.github.tekno74.tvoptimizer android.permission.WRITE_SECURE_SETTINGS\n"
+                "Setup required via PC ADB: adb shell pm grant io.github.tekno74.standbytvoptimizer android.permission.WRITE_SECURE_SETTINGS\n"
                         + "Then press \"Test / Auth ADB\" below while the screen is ON to accept the \"Allow USB debugging?\" prompt."
         );
         setupBannerText.setTextColor(Color.parseColor("#FEF3C7"));

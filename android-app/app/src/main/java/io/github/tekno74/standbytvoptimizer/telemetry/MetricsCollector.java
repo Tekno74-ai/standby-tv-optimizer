@@ -1,4 +1,4 @@
-package io.github.tekno74.tvoptimizer.telemetry;
+package io.github.tekno74.standbytvoptimizer.telemetry;
 
 import android.content.Context;
 import android.os.Environment;

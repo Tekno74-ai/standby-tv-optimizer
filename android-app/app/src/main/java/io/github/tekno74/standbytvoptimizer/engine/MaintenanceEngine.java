@@ -1,4 +1,4 @@
-package io.github.tekno74.tvoptimizer.engine;
+package io.github.tekno74.standbytvoptimizer.engine;
 
 import android.content.Context;
 import android.util.Log;
@@ -10,19 +10,19 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
 
-import io.github.tekno74.tvoptimizer.adb.AdbSessionGuard;
-import io.github.tekno74.tvoptimizer.adb.LocalAdbClient;
-import io.github.tekno74.tvoptimizer.config.DaemonConfig;
-import io.github.tekno74.tvoptimizer.events.DirtyPackageQueue;
-import io.github.tekno74.tvoptimizer.telemetry.HomeAssistantClient;
-import io.github.tekno74.tvoptimizer.telemetry.MetricsCollector;
+import io.github.tekno74.standbytvoptimizer.adb.AdbSessionGuard;
+import io.github.tekno74.standbytvoptimizer.adb.LocalAdbClient;
+import io.github.tekno74.standbytvoptimizer.config.DaemonConfig;
+import io.github.tekno74.standbytvoptimizer.events.DirtyPackageQueue;
+import io.github.tekno74.standbytvoptimizer.telemetry.HomeAssistantClient;
+import io.github.tekno74.standbytvoptimizer.telemetry.MetricsCollector;
 
 /**
  * Module 5b (engine): Orchestrates dark-mode standby maintenance, gentle live trimming (UC5),
  * batched background app stopping, cache trimming, ANR inspection, and on-demand AOT speed compilation.
  */
 public final class MaintenanceEngine {
-    private static final String TAG = "TvMaintEngine";
+    private static final String TAG = "StandbyTvOptEngine";
     private static final Pattern PKG_PATTERN = Pattern.compile("^[a-zA-Z0-9_.]+$");
 
     public static synchronized void runBootVerification(Context context, DaemonConfig config) {

@@ -1,4 +1,4 @@
-package io.github.tekno74.tvoptimizer.config;
+package io.github.tekno74.standbytvoptimizer.config;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -21,11 +21,11 @@ import java.util.Set;
 
 /**
  * Module 1 (config): Single-responsibility configuration manager for the standalone
- * On-Device TV Optimizer app (app lists, auto-discovery, ADB policy, and Home Assistant telemetry).
+ * On-Device Standby TV Optimizer app (app lists, auto-discovery, ADB policy, and Home Assistant telemetry).
  */
 public final class DaemonConfig {
-    private static final String TAG = "TvMaintConfig";
-    private static final String PREFS_NAME = "tv_maintenance_config";
+    private static final String TAG = "StandbyTvOptConfig";
+    private static final String PREFS_NAME = "standby_tv_optimizer_config";
 
     public static final String MODE_STANDALONE = "standalone";
 
@@ -51,7 +51,7 @@ public final class DaemonConfig {
     }
 
     /**
-     * Imports settings from /sdcard/Android/data/io.github.tekno74.tvoptimizer/files/tv_config.json
+     * Imports settings from /sdcard/Android/data/io.github.tekno74.standbytvoptimizer/files/tv_config.json
      * if pushed by the deployment script.
      */
     public synchronized void syncFromExternalJsonIfPresent() {

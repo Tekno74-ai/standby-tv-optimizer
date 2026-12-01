@@ -1,1 +1,1 @@
--keep class io.github.tekno74.tvoptimizer.** { *; }
+-keep class io.github.tekno74.standbytvoptimizer.** { *; }

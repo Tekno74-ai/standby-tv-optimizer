@@ -1,4 +1,4 @@
-package io.github.tekno74.tvoptimizer.telemetry;
+package io.github.tekno74.standbytvoptimizer.telemetry;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -17,7 +17,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-import io.github.tekno74.tvoptimizer.config.DaemonConfig;
+import io.github.tekno74.standbytvoptimizer.config.DaemonConfig;
 
 /**
  * Module 3b (telemetry): Persists telemetry snapshots locally and pushes live events
@@ -25,8 +25,8 @@ import io.github.tekno74.tvoptimizer.config.DaemonConfig;
  * with optional fallback to direct REST API states if no webhook URL is configured.
  */
 public final class HomeAssistantClient {
-    private static final String TAG = "TvMaintTelemetry";
-    private static final String PREFS_TELEMETRY = "tv_maintenance_telemetry";
+    private static final String TAG = "StandbyTvOptTelemetry";
+    private static final String PREFS_TELEMETRY = "standby_tv_optimizer_telemetry";
 
     public static void publishStatus(
             Context context,
@@ -190,7 +190,7 @@ public final class HomeAssistantClient {
             JSONObject body = new JSONObject();
             body.put("state", haState);
             JSONObject attrs = new JSONObject();
-            attrs.put("friendly_name", "Philips TV Optimizer (On-Device)");
+            attrs.put("friendly_name", "Philips Standby TV Optimizer (On-Device)");
             attrs.put("icon", "mdi:television-shimmer");
             attrs.put("mode", config.getMode());
             attrs.put("last_run", timestamp);
@@ -203,9 +203,9 @@ public final class HomeAssistantClient {
             attrs.put("fresh_anrs", freshAnrs);
             attrs.put("adb_enabled_after", adbEnabled);
             body.put("attributes", attrs);
-            postJson(baseUrl + "/api/states/sensor.tv_maintenance_app", token, body.toString());
+            postJson(baseUrl + "/api/states/sensor.standby_tv_optimizer_app", token, body.toString());
         } catch (Exception e) {
-            Log.w(TAG, "Failed to publish sensor.tv_maintenance_app: " + e.getMessage());
+            Log.w(TAG, "Failed to publish sensor.standby_tv_optimizer_app: " + e.getMessage());
         }
     }
 

@@ -1,4 +1,4 @@
-package io.github.tekno74.tvoptimizer.events;
+package io.github.tekno74.standbytvoptimizer.events;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -12,7 +12,7 @@ import java.util.Set;
  * (ACTION_PACKAGE_REPLACED) and need AOT speed-compilation on the next SCREEN_OFF window.
  */
 public final class DirtyPackageQueue {
-    private static final String PREFS_NAME = "tv_maintenance_dirty_pkgs";
+    private static final String PREFS_NAME = "standby_tv_optimizer_dirty_pkgs";
     private static final String KEY_DIRTY = "dirty_set";
 
     private final SharedPreferences prefs;

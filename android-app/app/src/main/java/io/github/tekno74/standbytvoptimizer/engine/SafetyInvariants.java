@@ -1,4 +1,4 @@
-package io.github.tekno74.tvoptimizer.engine;
+package io.github.tekno74.standbytvoptimizer.engine;
 
 import android.content.ContentResolver;
 import android.content.Context;
@@ -10,16 +10,16 @@ import android.util.Log;
 import java.util.ArrayList;
 import java.util.List;
 
-import io.github.tekno74.tvoptimizer.adb.AdbSessionGuard;
-import io.github.tekno74.tvoptimizer.config.DaemonConfig;
+import io.github.tekno74.standbytvoptimizer.adb.AdbSessionGuard;
+import io.github.tekno74.standbytvoptimizer.config.DaemonConfig;
 
 /**
  * Module 5a (engine): Hardcoded runtime invariants protecting the TV's dark standby state,
  * remote control accessibility helpers, and UI responsiveness.
  */
 public final class SafetyInvariants {
-    private static final String TAG = "TvMaintSafety";
-    private static final String SELF_PACKAGE = "io.github.tekno74.tvoptimizer";
+    private static final String TAG = "StandbyTvOptSafety";
+    private static final String SELF_PACKAGE = "io.github.tekno74.standbytvoptimizer";
 
     /**
      * Enforces settings directly via ContentResolver using WRITE_SECURE_SETTINGS (zero ADB needed).

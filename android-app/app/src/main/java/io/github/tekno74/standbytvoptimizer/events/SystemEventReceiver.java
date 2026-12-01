@@ -1,4 +1,4 @@
-package io.github.tekno74.tvoptimizer.events;
+package io.github.tekno74.standbytvoptimizer.events;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -9,8 +9,8 @@ import android.util.Log;
  * Module 4c (events): Manifest receiver for BOOT_COMPLETED, MY_PACKAGE_REPLACED, and ADB test triggers.
  */
 public final class SystemEventReceiver extends BroadcastReceiver {
-    private static final String TAG = "TvMaintBootReceiver";
-    public static final String ACTION_RUN_NOW = "io.github.tekno74.tvoptimizer.ACTION_RUN_NOW";
+    private static final String TAG = "StandbyTvOptBootReceiver";
+    public static final String ACTION_RUN_NOW = "io.github.tekno74.standbytvoptimizer.ACTION_RUN_NOW";
 
     @Override
     public void onReceive(Context context, Intent intent) {
